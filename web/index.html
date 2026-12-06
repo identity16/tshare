@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Your self-hosted artifact library."><title>Library — tshare</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/reader.css"></head><body>
-<header class="topbar"><a class="wordmark" href="/">tshare<span>/ library</span></a><a href="https://github.com/identity16/tshare" rel="noreferrer">Source</a></header>
+<header class="topbar"><a class="wordmark" href="/">tshare<span>/ library</span></a><nav class="topnav"><a href="/">Home</a><a href="/library" aria-current="page">Library</a><a href="https://github.com/identity16/tshare" rel="noreferrer">Source</a></nav></header>
 <main class="container"><div class="intro"><h1>Your work, within reach.</h1><p>Preview, read, and revisit the things you made.</p></div>
 <div class="tools"><label class="search-label"><span>Search library</span><input id="search" type="search" placeholder="Find a title or description" autocomplete="off"></label><label class="sort-label"><span>Sort</span><select id="sort"><option value="recent">Recently added</option><option value="name">Name</option></select></label></div>
 <div class="filterbar"><div id="filters" role="group" aria-label="Artifact type"></div><p id="count" aria-live="polite"></p></div>
+<div id="scope" class="scope" role="group" aria-label="Active filters" hidden></div>
 <p id="status" role="status">Loading your library…</p><div id="grid" class="grid"></div><div id="empty" class="empty" hidden><h2 id="empty-title">Your library starts here.</h2><p id="empty-message">Share a file from the host to see it here.</p><code>tshare ./preview.html preview</code></div>
 <footer><span>On your host. On your terms.</span><button id="reload">Refresh library</button></footer></main>
 <dialog id="viewer" class="reader-dialog" aria-labelledby="viewer-title">
