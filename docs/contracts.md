@@ -24,4 +24,4 @@ The storage directory is private to tshare and must not be edited while serving.
 
 ## Reader UI
 
-Format-specific presentation is derived from existing metadata; video entries remain `kind:file` in storage and APIs. Reader moment links use `#item=<name>&revision=<id>&t=<seconds>`. Their origin is the web UI origin; content URLs and authentication are unchanged. See [viewer behavior](viewers.md).
+Format-specific presentation is derived from existing metadata; video entries remain `kind:file` in storage and APIs. Each artifact has a library page at `/library/<name>`; reader moment links are `/library/<name>#item=<name>&revision=<id>&t=<seconds>`, and older `/#item=…` links forward there. Their origin is the web UI origin; content URLs and authentication are unchanged. See [viewer behavior](viewers.md).

@@ -115,3 +115,6 @@
  .review-identity,.review-identity p{font-size:11px}#review-identity-toggle{min-height:38px;font-size:12px}#review-author{font-size:14px;min-height:40px}
  .reader-menu{min-width:215px}.reader-menu button,.reader-menu a,#viewer-tools button,#viewer-tools select{min-height:40px}
 }
+
+/* The library's artifact page reuses the reader full-screen instead of in a dialog. */
+html:has(.reader-body),.reader-body{height:100%;overflow:hidden}.reader-page{display:block;position:relative;width:100%;height:100dvh;margin:0;max-width:none;border:0;border-radius:0}.reader-page #back,.reader-page .reader-crumb{text-decoration:none;color:inherit}.reader-page #back{display:inline-flex;align-items:center;justify-content:center}

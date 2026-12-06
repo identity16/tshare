@@ -12,7 +12,7 @@ function status(message){$('#review-status').textContent=message;}
 function saveDraft(){if(current)remember(drafts,draftKey(),{message:$('#feedback-message').value,kind:$('#feedback-kind').value});}
 function composer(expanded){$('#feedback-message').rows=expanded?3:1;$('#feedback-compose-actions').hidden=!expanded;}
 function versionLink(name,id,label){
-  const link=node('a',label);link.href=`#item=${encodeURIComponent(name)}&revision=${encodeURIComponent(id)}`;
+  const link=node('a',label);link.href=`#revision=${encodeURIComponent(id)}`;
   link.addEventListener('click',()=>{filter='all';});return link;
 }
 function action(label,callback,className){const button=node('button',label,className);button.type='button';button.onclick=callback;return button;}

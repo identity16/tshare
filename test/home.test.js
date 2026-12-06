@@ -15,12 +15,16 @@ async function setup(t) {
   return { root, store, base: `http://127.0.0.1:${server.address().port}` };
 }
 
-test('the library grid is served at /library', async t => {
+test('the library grid is at /library and each artifact has its own page under it', async t => {
   const { base } = await setup(t);
   const library = await fetch(base + '/library');
   assert.equal(library.status, 200);
   assert.match(await library.text(), /Your work, within reach/);
-  assert.equal((await fetch(base + '/library/x')).status, 404);
+  const page = await fetch(base + '/library/some-report');
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /<main id="viewer"[^>]*reader-page/);
+  assert.match((await fetch(base + '/artifact.js')).headers.get('content-type'), /javascript/);
+  for (const bad of ['/library/a/b', '/library/%2Fetc', '/library/.hidden']) assert.notEqual((await fetch(base + bad)).status, 200, bad);
 });
 
 test('/ is the workspace home; old library query links move to /library', async t => {

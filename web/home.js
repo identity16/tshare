@@ -5,7 +5,7 @@ const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<'
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 const date = value => new Date(value).toLocaleDateString('en', { month:'short', day:'numeric' });
 const library = (key, value) => `/library?${new URLSearchParams({ [key]: value })}`;
-const itemLink = item => `/library#item=${encodeURIComponent(item.name)}`;
+const itemLink = item => `/library/${encodeURIComponent(item.name)}`;
 const glyphs = { markdown:'#', pdf:'PDF', folder:'[ / ]', file:'{ }', video:'▷' };
 // Same preview rules as the library grid: images as-is, HTML in a sandboxed frame scaled down from a desktop width.
 const thumb = item => `<span class="thumb" aria-hidden="true">${item.kind === 'image' ? `<img loading="lazy" src="${escape(contentURL(item))}" alt="">` : item.kind === 'html' ? `<iframe loading="lazy" src="${escape(contentURL(item))}" sandbox tabindex="-1" title=""></iframe>` : `<span class="file-glyph">${glyphs[viewerType(item)] || '{ }'}</span>`}</span>`;
@@ -17,7 +17,8 @@ const named = (key, fallback) => key ? escape(key) : `<em>${fallback}</em>`;
 const mix = (pairs, label, fallback, limit = 3) => pairs.slice(0, limit).map(([key, count]) => `${label ? escape(label(key)) : named(key, fallback)} ${count}`).join(' · ') + (pairs.length > limit ? ` · +${pairs.length - limit}` : '');
 
 // Links into the old single-page library (/#item=…, /?type=…) now belong to /library.
-if (/(^|[#&])item=/.test(location.hash)) location.replace(`/library${location.search}${location.hash}`);
+// /library forwards #item= on to the artifact page.
+if (/(^|[#&])item=/.test(location.hash)) location.replace(`/library${location.hash}`);
 
 function render(items) {
   const s = summarize(items);
@@ -43,5 +44,6 @@ async function load() {
   } catch (error) { $('#summary').textContent = error.message; }
   finally { $('#reload').disabled = false; }
 }
+sessionStorage.setItem('tshare-return', '/');
 $('#reload').onclick = load;
 load();
