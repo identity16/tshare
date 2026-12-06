@@ -90,7 +90,7 @@ All endpoints inherit the server's shared Basic auth. Enable `--feedback` or `--
 | Method | Path | Shape |
 | --- | --- | --- |
 | GET | `/api/capabilities` | `{feedback,writable,identity:"shared-owner"}` |
-| GET | `/api/artifacts` | `{artifacts:[…]}` with current `id`, `revision_id`, `revision` |
+| GET | `/api/artifacts` | `{artifacts:[…]}` with current `id`, `revision_id`, `revision`, `publisher`, `collection` |
 | GET | `/api/artifacts/:name/revisions` | `{revisions:[…]}` newest first, `id` and `number` |
 | GET | `/api/artifacts/:name/feedback` | `{feedback:[…]}` with full replies |
 | POST | `/api/artifacts/:name/feedback` | `{revisionId,kind,message,author?}` → thread, 201 |

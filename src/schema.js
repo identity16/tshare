@@ -10,8 +10,14 @@ export function initializeSchema(db) {
   db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=10000; PRAGMA journal_mode=WAL;');
   atomic(db, () => {
     const { user_version: version } = db.prepare('PRAGMA user_version').get();
-    if (version > 2) throw new Error('This library was created by a newer tshare version.');
-    if (version === 2) return;
+    if (version > 3) throw new Error('This library was created by a newer tshare version.');
+    if (version < 2) createLibrary(db, version);
+    // Who published each revision, and the collection an artifact belongs to. Both are unverified labels.
+    if (version < 3) db.exec('ALTER TABLE revisions ADD COLUMN publisher TEXT; ALTER TABLE artifacts ADD COLUMN collection TEXT; PRAGMA user_version=3;');
+  });
+}
+
+function createLibrary(db, version) {
     if (version === 0) db.exec(`CREATE TABLE artifacts (
       name TEXT PRIMARY KEY, object TEXT NOT NULL, title TEXT NOT NULL,
       description TEXT NOT NULL, kind TEXT NOT NULL, entry TEXT NOT NULL,
@@ -67,5 +73,4 @@ export function initializeSchema(db) {
       );
       PRAGMA user_version=2;
     `);
-  });
 }

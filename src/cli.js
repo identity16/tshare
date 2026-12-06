@@ -11,6 +11,7 @@ const help = `tshare — your artifacts, across your devices.
 
 Usage:
   tshare <file|directory> [name] [--title TEXT] [--description TEXT]
+         [--author NAME] [--collection NAME]
   tshare share <file|directory> [name]
   tshare list [--json]
   tshare rm <name>
@@ -25,6 +26,8 @@ Options:
   --ui             Enable the optional library and read API
   --allow-media    Serve content unsandboxed so it can use camera/microphone.
                    Dedicated instance only: not with --ui or --feedback.
+  --author NAME     Publisher shown in the library (or TSHARE_AUTHOR); unverified
+  --collection NAME Group the artifact; later revisions keep it unless given
   --help           Show this help
   --version        Show version
 
@@ -39,7 +42,7 @@ Feedback flags: --kind --message --author --actor --revision --artifact --kinds
 `;
 let store;
 try {
-  const { values, positionals } = parseArgs({ allowPositionals: true, options: { 'data-dir': { type: 'string' }, 'base-url': { type: 'string' }, title: { type: 'string' }, description: { type: 'string' }, host: { type: 'string', default: '127.0.0.1' }, port: { type: 'string', default: '8791' }, ui: { type: 'boolean' }, feedback: { type:'boolean' }, 'allow-media': { type:'boolean' }, kind:{type:'string'}, message:{type:'string'}, author:{type:'string'}, actor:{type:'string'}, revision:{type:'string'}, artifact:{type:'string'}, kinds:{type:'string'}, types:{type:'string'}, actors:{type:'string'}, webhook:{type:'string'}, after:{type:'string'}, limit:{type:'string'}, once:{type:'boolean'}, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean' } } });
+  const { values, positionals } = parseArgs({ allowPositionals: true, options: { 'data-dir': { type: 'string' }, 'base-url': { type: 'string' }, title: { type: 'string' }, description: { type: 'string' }, host: { type: 'string', default: '127.0.0.1' }, port: { type: 'string', default: '8791' }, ui: { type: 'boolean' }, feedback: { type:'boolean' }, 'allow-media': { type:'boolean' }, kind:{type:'string'}, message:{type:'string'}, author:{type:'string'}, collection:{type:'string'}, actor:{type:'string'}, revision:{type:'string'}, artifact:{type:'string'}, kinds:{type:'string'}, types:{type:'string'}, actors:{type:'string'}, webhook:{type:'string'}, after:{type:'string'}, limit:{type:'string'}, once:{type:'boolean'}, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean' } } });
   if (values.version) { console.log('0.1.0'); process.exit(0); }
   if (values.help || !positionals.length) { console.log(help); process.exit(0); }
   const [command, ...args] = positionals;
@@ -102,7 +105,7 @@ try {
     } else {
       const shareArgs = command === 'share' ? args : [command, ...args];
       if (shareArgs.length < 1 || shareArgs.length > 2) throw new Error('Usage: tshare <file|directory> [name]');
-      const item = store.share(shareArgs[0], { name: shareArgs[1], title: values.title, description: values.description, actorType: values.actor || 'human' });
+      const item = store.share(shareArgs[0], { name: shareArgs[1], title: values.title, description: values.description, actorType: values.actor || 'human', publisher: values.author ?? process.env.TSHARE_AUTHOR, collection: values.collection });
       console.log(url(item));
       for (const { file, urls, count } of item.warnings) console.error(`tshare: warning: ${file} loads ${urls.join(', ')}${count > urls.length ? ` and ${count - urls.length} more` : ''} from another origin; the viewer blocks it. Inline it or publish a rendered copy.`);
     }

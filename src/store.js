@@ -44,6 +44,15 @@ export function externalResources(destination) {
   }
   return warnings;
 }
+// Publisher and collection are display labels supplied by whoever publishes; they do not verify identity.
+function label(value, field, max) {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'string') throw new Error(`Invalid ${field}.`);
+  value = value.trim();
+  if (!value) return null;
+  if (value.length > max || /[\u0000-\u001f\u007f]/.test(value)) throw new Error(`${field[0].toUpperCase()}${field.slice(1)} must be at most ${max} characters without control characters.`);
+  return value;
+}
 export class Store {
   constructor(root) {
     this.root = path.resolve(root);
@@ -54,13 +63,14 @@ export class Store {
     catch (error) { this.db.close(); throw error; }
     this.feedback = new Feedback(this);
   }
-  list() { return this.db.prepare('SELECT a.name,a.id,a.title,a.description,a.kind,a.entry,a.bytes,a.created_at,a.object AS revision_id,r.number AS revision FROM artifacts a JOIN revisions r ON r.id=a.object ORDER BY a.created_at DESC,a.name').all(); }
-  get(name) { return this.db.prepare('SELECT a.*,r.number AS revision FROM artifacts a JOIN revisions r ON r.id=a.object WHERE a.name=?').get(name); }
+  list() { return this.db.prepare('SELECT a.name,a.id,a.title,a.description,a.kind,a.entry,a.bytes,a.created_at,a.collection,a.object AS revision_id,r.number AS revision,r.publisher FROM artifacts a JOIN revisions r ON r.id=a.object ORDER BY a.created_at DESC,a.name').all(); }
+  get(name) { return this.db.prepare('SELECT a.*,r.number AS revision,r.publisher FROM artifacts a JOIN revisions r ON r.id=a.object WHERE a.name=?').get(name); }
   revisions(name) { const item = this.get(name); if (!item) return []; return this.db.prepare('SELECT * FROM revisions WHERE artifact_id=? ORDER BY number DESC').all(item.id); }
   revision(name, id) { const item = this.get(name); if (!item) return undefined; return this.db.prepare('SELECT * FROM revisions WHERE artifact_id=? AND id=?').get(item.id, id); }
 
-  share(source, { name, title, description = '', actorType = 'human' } = {}) {
+  share(source, { name, title, description = '', actorType = 'human', publisher, collection } = {}) {
     if (!['human', 'agent'].includes(actorType)) throw new Error('Invalid actor type.');
+    publisher = label(publisher, 'publisher', 100); collection = label(collection, 'collection', 64);
     source = path.resolve(source);
     // Avoid importing the library into itself, including through a symlinked parent.
     const realSource = fs.realpathSync(source), realRoot = fs.realpathSync(this.root);
@@ -83,8 +93,9 @@ export class Store {
       this.db.exec('BEGIN IMMEDIATE');
       const old = this.get(name);
       const artifactId = old?.id || randomUUID(), createdAt = new Date().toISOString();
-      this.db.prepare(`INSERT INTO artifacts(name,object,title,description,kind,entry,bytes,created_at,id) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(name) DO UPDATE SET object=excluded.object,title=excluded.title,description=excluded.description,kind=excluded.kind,entry=excluded.entry,bytes=excluded.bytes,created_at=excluded.created_at`).run(name, object, title, description, kind, entry, bytes, createdAt, artifactId);
-      this.db.prepare('INSERT INTO revisions VALUES (?,?,?,?,?,?,?,?,?)').run(object, artifactId, (old?.revision || 0) + 1, title, description, kind, entry, bytes, createdAt);
+      // A revision published without a collection stays where the artifact already was.
+      this.db.prepare(`INSERT INTO artifacts(name,object,title,description,kind,entry,bytes,created_at,id,collection) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(name) DO UPDATE SET object=excluded.object,title=excluded.title,description=excluded.description,kind=excluded.kind,entry=excluded.entry,bytes=excluded.bytes,created_at=excluded.created_at,collection=COALESCE(excluded.collection,artifacts.collection)`).run(name, object, title, description, kind, entry, bytes, createdAt, artifactId, collection);
+      this.db.prepare('INSERT INTO revisions(id,artifact_id,number,title,description,kind,entry,bytes,created_at,publisher) VALUES (?,?,?,?,?,?,?,?,?,?)').run(object, artifactId, (old?.revision || 0) + 1, title, description, kind, entry, bytes, createdAt, publisher);
       this.feedback.record('artifact.revised', {id:artifactId}, object, null, null, actorType);
       this.db.exec('COMMIT');
       return { ...this.get(name), warnings: kind === 'html' || isDirectory ? externalResources(destination) : [] };
