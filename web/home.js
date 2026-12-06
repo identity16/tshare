@@ -1,11 +1,14 @@
 import { summarize, typeLabels } from './home-data.js';
-import { viewerType } from './viewer.js';
+import { viewerType, contentURL } from './viewer.js';
 const $ = selector => document.querySelector(selector);
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 const date = value => new Date(value).toLocaleDateString('en', { month:'short', day:'numeric' });
 const library = (key, value) => `/library?${new URLSearchParams({ [key]: value })}`;
 const itemLink = item => `/library#item=${encodeURIComponent(item.name)}`;
+const glyphs = { markdown:'#', pdf:'PDF', folder:'[ / ]', file:'{ }', video:'▷' };
+// Same preview rules as the library grid: images as-is, HTML in a sandboxed frame scaled down from a desktop width.
+const thumb = item => `<span class="thumb" aria-hidden="true">${item.kind === 'image' ? `<img loading="lazy" src="${escape(contentURL(item))}" alt="">` : item.kind === 'html' ? `<iframe loading="lazy" src="${escape(contentURL(item))}" sandbox tabindex="-1" title=""></iframe>` : `<span class="file-glyph">${glyphs[viewerType(item)] || '{ }'}</span>`}</span>`;
 const typeName = key => typeLabels[key] || 'Files';
 // Many agents publish without --title, leaving a bare file name; the artifact name says more.
 const titleOf = item => /^[\w.-]+\.(html?|png|jpe?g|webp|gif|svg|md|pdf|mp4|mov)$/i.test(item.title) ? item.name : item.title;
@@ -21,7 +24,7 @@ function render(items) {
   const named_ = s.collections.filter(c => c.key).length, people = s.publishers.filter(p => p.key).length;
   $('#summary').textContent = s.total ? `${plural(s.total, 'artifact')} · ${plural(named_, 'collection')} · ${plural(people, 'publisher')} · last published ${date(s.latest)}` : 'Nothing published yet.';
   $('#empty').hidden = s.total > 0; $('#sections').hidden = s.total === 0;
-  $('#recent').innerHTML = s.recent.map(item => `<li><a href="${itemLink(item)}"><span class="type-chip">${escape(typeName(viewerType(item)))}</span><span class="recent-title">${escape(titleOf(item))}</span><span class="recent-meta">${[item.publisher, item.collection].filter(Boolean).map(escape).join(' · ') || '<em>No attribution</em>'}</span><time datetime="${escape(item.created_at)}">${date(item.created_at)}</time></a></li>`).join('');
+  $('#recent').innerHTML = s.recent.map(item => `<li><a href="${itemLink(item)}">${thumb(item)}<span class="recent-body"><span class="recent-top"><span class="type-chip">${escape(typeName(viewerType(item)))}</span><time datetime="${escape(item.created_at)}">${date(item.created_at)}</time></span><span class="recent-title">${escape(titleOf(item))}</span><span class="recent-meta">${[item.publisher, item.collection].filter(Boolean).map(escape).join(' · ') || '<em>No attribution</em>'}</span></span></a></li>`).join('');
   $('#collections-count').textContent = plural(named_, 'collection');
   $('#collections').innerHTML = s.collections.map(c => `<a class="facet-card" href="${library('collection', c.key)}"><div class="facet-top"><h3>${named(c.key, 'No collection')}</h3><span class="facet-count">${c.count}</span></div><p class="facet-mix">${mix(c.types, typeName)}</p><p class="facet-mix">${mix(c.publishers, null, 'Unknown')}</p><ul>${c.items.slice(0, 3).map(item => `<li>${escape(titleOf(item))}</li>`).join('')}</ul><p class="facet-date">Updated ${date(c.latest)}</p></a>`).join('');
   $('#publishers-count').textContent = plural(people, 'publisher');
