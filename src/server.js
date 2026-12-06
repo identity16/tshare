@@ -112,7 +112,9 @@ export function createServer(store, { ui = false, feedback = false, media = fals
         }
         serveFile(req, res, target, { content: true, media, download: url.searchParams.has('download') }); return;
       }
-      if (ui && ['/', '/library', '/app.js', '/review.js', '/review-data.js', '/reader.js', '/reader.css', '/viewer.js', '/markdown.js', '/style.css'].includes(pathname)) { serveFile(req, res, path.join(webRoot, ['/', '/library'].includes(pathname) ? 'index.html' : pathname.slice(1))); return; }
+      // Before the home page, / was the library and kept its filters in the query string.
+      if (ui && pathname === '/' && url.search) { res.writeHead(308, { Location: `/library${url.search}` }); res.end(); return; }
+      if (ui && ['/', '/library', '/home.js', '/home-data.js', '/app.js', '/review.js', '/review-data.js', '/reader.js', '/reader.css', '/viewer.js', '/markdown.js', '/style.css'].includes(pathname)) { serveFile(req, res, path.join(webRoot, pathname === '/' ? 'home.html' : pathname === '/library' ? 'index.html' : pathname.slice(1))); return; }
       json(res, 404, { error: ui ? 'Not found.' : 'CLI mode. Shared artifacts are at /share/<name>/. Enable the library with serve --ui.' });
     } catch (error) {
       if (res.headersSent) { res.destroy(); return; }

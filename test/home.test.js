@@ -22,3 +22,31 @@ test('the library grid is served at /library', async t => {
   assert.match(await library.text(), /Your work, within reach/);
   assert.equal((await fetch(base + '/library/x')).status, 404);
 });
+
+test('/ is the workspace home; old library query links move to /library', async t => {
+  const { base } = await setup(t);
+  const home = await fetch(base + '/');
+  assert.match(await home.text(), /<h1>Workspace<\/h1>/);
+  for (const asset of ['/home.js', '/home-data.js']) assert.match((await fetch(base + asset)).headers.get('content-type'), /javascript/);
+  const moved = await fetch(base + '/?type=image&q=plan', { redirect: 'manual' });
+  assert.equal(moved.status, 308);
+  assert.equal(moved.headers.get('location'), '/library?type=image&q=plan');
+});
+
+test('home groups artifacts by collection, publisher and type, keeping unlabelled work visible', async t => {
+  const { summarize } = await import('../web/home-data.js');
+  const at = day => `2026-12-0${day}T00:00:00.000Z`;
+  const items = [
+    { name:'a', title:'A', kind:'html', entry:'index.html', created_at:at(1), publisher:'Codex', collection:'gwansang' },
+    { name:'b', title:'B', kind:'image', entry:'b.png', created_at:at(3), publisher:'Claude Code', collection:'gwansang' },
+    { name:'c', title:'C', kind:'file', entry:'c.mp4', created_at:at(2), publisher:null, collection:null },
+    { name:'d', title:'D', kind:'html', entry:'index.html', created_at:at(4), publisher:'Codex', collection:null }
+  ];
+  const s = summarize(items);
+  assert.equal(s.total, 4);
+  assert.deepEqual(s.recent.map(i => i.name), ['d', 'b', 'c', 'a']);
+  assert.deepEqual(s.collections.map(c => [c.key, c.count]), [['gwansang', 2], ['', 2]]);
+  assert.deepEqual(s.collections[0].publishers, [['Claude Code', 1], ['Codex', 1]]);
+  assert.deepEqual(s.publishers.map(p => [p.key, p.count]), [['Codex', 2], ['Claude Code', 1], ['', 1]]);
+  assert.deepEqual(s.types.map(t => [t.key, t.count]), [['html', 2], ['image', 1], ['video', 1]]);
+});
