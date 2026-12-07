@@ -1,8 +1,8 @@
-import {contentURL, viewerType} from './viewer.js';
+import {viewerType} from './viewer.js';
+import {preview, mountWall, shortDate} from './wall.js';
 import {renderShell} from './shell.js';
 const $ = selector => document.querySelector(selector);
 const labels = { all:'All',html:'HTML',markdown:'Markdown',image:'Images',video:'Videos',pdf:'PDF',folder:'Folders',file:'Files' };
-const glyphs = { markdown:'#', pdf:'PDF', folder:'[ / ]', file:'{ }', video:'▷' };
 const params = new URLSearchParams(location.search);
 // Publisher and collection filters come from home links. An empty value selects artifacts without one.
 const facets = { author:['publisher','Publisher','Unknown publisher'], collection:['collection','Collection','No collection'] };
@@ -25,7 +25,8 @@ function render() {
   $('#scope').hidden = !Object.keys(scope).length;
   $('#scope').innerHTML = Object.entries(scope).map(([key,value])=>`<button data-scope="${key}" aria-label="Remove ${facets[key][1].toLowerCase()} filter">${facets[key][1]}: <strong>${escape(value||facets[key][2])}</strong> <span aria-hidden="true">×</span></button>`).join('');
   $('#count').textContent = `${visible.length} ${visible.length===1?'artifact':'artifacts'}`;
-  $('#grid').innerHTML = visible.map(item=>`<article class="card"><a href="/library/${encodeURIComponent(item.name)}" aria-label="Open ${escape(item.title)}"><div class="preview"><span class="type-label">${labels[viewerType(item)]||'File'}</span>${item.kind==='image'?`<img loading="lazy" src="${escape(contentURL(item))}" alt="">`:item.kind==='html'?`<iframe loading="lazy" src="${escape(contentURL(item))}" sandbox title="Preview of ${escape(item.title)}" tabindex="-1" aria-hidden="true"></iframe>`:`<span class="file-glyph" aria-hidden="true">${glyphs[viewerType(item)]||'{ }'}</span>`}</div><div class="card-text"><h2>${escape(item.title)}</h2><p>${escape(item.description||item.name)}</p>${item.publisher||item.collection?`<p class="attribution">${[item.publisher,item.collection].filter(Boolean).map(escape).join(' · ')}</p>`:''}<div class="metadata"><time datetime="${escape(item.created_at)}">${new Date(item.created_at).toLocaleDateString('en',{month:'short',day:'numeric'})}</time><span>${fileSize(item.bytes)}</span></div></div></a></article>`).join('');
+  $('#grid').innerHTML = visible.map(item=>`<article class="tile"><a href="/library/${encodeURIComponent(item.name)}" aria-label="Open ${escape(item.title)}">${preview(item)}<span class="tile-text"><h2>${escape(item.title)}</h2><span class="tile-sub">${escape(item.description||item.name)}</span>${item.publisher||item.collection?`<span class="tile-by">${item.publisher?`<span>${escape(item.publisher)}</span>`:''}${item.collection?`<span class="tile-collection">${escape(item.collection)}</span>`:''}</span>`:''}<span class="tile-meta"><time datetime="${escape(item.created_at)}">${shortDate(item.created_at)}</time><span>${fileSize(item.bytes)}</span></span></span></a></article>`).join('');
+  mountWall($('#grid'));
   $('#empty').hidden = visible.length > 0;
   $('#empty-title').textContent = items.length ? 'No matching artifacts.' : 'Your library starts here.';
   $('#empty-message').textContent = items.length ? 'Try another search or content type.' : 'Share a file from the host to see it here.';

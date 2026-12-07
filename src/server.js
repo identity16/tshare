@@ -117,7 +117,7 @@ export function createServer(store, { ui = false, feedback = false, media = fals
       // Before the home page, / was the library and kept its filters in the query string.
       if (ui && pathname === '/' && url.search) { res.writeHead(308, { Location: `/library${url.search}` }); res.end(); return; }
       if (ui && pathname.startsWith('/library/') && ['GET', 'HEAD'].includes(req.method)) { validName(pathname.slice('/library/'.length)); serveFile(req, res, path.join(webRoot, 'artifact.html')); return; }
-      if (ui && ['/', '/library', '/home.js', '/artifact.js', '/home-data.js', '/shell.js', '/app.js', '/review.js', '/review-data.js', '/reader.js', '/reader.css', '/viewer.js', '/markdown.js', '/style.css', '/tokens.css', '/base.css', '/fonts/PretendardStdVariable.woff2'].includes(pathname)) { serveFile(req, res, path.join(webRoot, pathname === '/' ? 'home.html' : pathname === '/library' ? 'index.html' : pathname.slice(1))); return; }
+      if (ui && ['/', '/library', '/home.js', '/artifact.js', '/home-data.js', '/shell.js', '/wall.js', '/app.js', '/review.js', '/review-data.js', '/reader.js', '/reader.css', '/viewer.js', '/markdown.js', '/style.css', '/tokens.css', '/base.css', '/fonts/PretendardStdVariable.woff2'].includes(pathname)) { serveFile(req, res, path.join(webRoot, pathname === '/' ? 'home.html' : pathname === '/library' ? 'index.html' : pathname.slice(1))); return; }
       json(res, 404, { error: ui ? 'Not found.' : 'CLI mode. Shared artifacts are at /share/<name>/. Enable the library with serve --ui.' });
     } catch (error) {
       if (res.headersSent) { res.destroy(); return; }
