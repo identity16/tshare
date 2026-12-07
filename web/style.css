@@ -103,7 +103,7 @@
   .tools { flex-wrap: wrap; }
   .search-label { width: auto; flex: 1 1 100%; max-width: none; }
 }
-.tools select { min-width: 168px; padding-right: var(--space-xl); }
+.tools select { min-width: 192px; padding-right: var(--space-xl); }
 
 /* Home: recent wall, collection covers, publishers. */
 .home .home-section { margin: 0 0 var(--space-2xl); }
@@ -156,3 +156,5 @@
 .workspace > footer button { white-space: nowrap; cursor: pointer; }
 .tools input { width: 100%; }
 iframe:focus, iframe:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+#count { white-space: nowrap; flex: none; }
+#filters { min-width: 0; }
