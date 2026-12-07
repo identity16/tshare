@@ -159,3 +159,5 @@
 iframe:focus-visible, iframe.frame-focused { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 #count { white-space: nowrap; flex: none; }
 #filters { min-width: 0; }
+/* A narrow screen scrolls a wide table sideways rather than crushing its columns to a few characters. */
+.table-scroll :is(th, td) { min-width: 9em; }
