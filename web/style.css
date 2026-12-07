@@ -104,7 +104,6 @@
   .tools { flex-wrap: wrap; }
   .search-label { width: auto; flex: 1 1 100%; max-width: none; }
 }
-.tools select { min-width: 192px; padding-right: var(--space-xl); }
 
 /* Home: recent wall, collection covers, publishers. */
 .home .home-section { margin: 0 0 var(--space-2xl); }
@@ -161,3 +160,15 @@ iframe:focus-visible, iframe.frame-focused { outline: 2px solid var(--color-focu
 #filters { min-width: 0; }
 /* A narrow screen scrolls a wide table sideways rather than crushing its columns to a few characters. */
 .table-scroll :is(th, td) { min-width: 9em; }
+
+/* Sort: a quiet inline control beside the search, label on the same line, a drawn chevron in ink. */
+.tools .sort-label { position: relative; display: inline-flex; align-items: center; gap: var(--space-xs); }
+.tools .sort-label > span { display: inline; margin: 0; font-size: var(--text-sm); }
+.tools .sort-label select { appearance: none; -webkit-appearance: none; height: 36px; min-width: 0; padding: 0 var(--space-xl) 0 var(--space-sm); border: 0; border-radius: var(--radius-pill); background: var(--color-paper-3); box-shadow: none; font-size: var(--text-sm); font-weight: 500; color: var(--color-ink); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+.tools .sort-label select:hover { background: var(--color-rule); }
+.tools .sort-label select:active { background: var(--color-rule); }
+.tools .sort-label select:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.tools .sort-label::after { content: ""; position: absolute; right: var(--space-sm); top: 50%; width: 6px; height: 6px; border-right: 1.5px solid var(--color-ink-2); border-bottom: 1.5px solid var(--color-ink-2); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.tools .sort-label { height: 44px; }
+@media (max-width: 560px) { .tools .sort-label { width: auto; } .tools .sort-label select { width: auto; padding: 0 var(--space-xl) 0 var(--space-sm); font-size: var(--text-sm); } }
+.tools .search-label > span { margin-bottom: var(--space-2xs); }
