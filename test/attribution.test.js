@@ -35,9 +35,9 @@ test('a version 2 library gains empty publisher and collection without losing re
   const before = new Store(data); before.share(file, { name: 'old' }); before.close();
   const db = new DatabaseSync(path.join(data, 'library.sqlite'));
   // Recreate the version 2 shape: no attribution columns.
-  db.exec('ALTER TABLE revisions DROP COLUMN publisher; ALTER TABLE artifacts DROP COLUMN collection; PRAGMA user_version=2;'); db.close();
+  db.exec('ALTER TABLE revisions DROP COLUMN thumb_ratio; ALTER TABLE revisions DROP COLUMN publisher; ALTER TABLE artifacts DROP COLUMN collection; PRAGMA user_version=2;'); db.close();
   const store = new Store(data); t.after(() => store.close());
-  assert.equal(store.db.prepare('PRAGMA user_version').get().user_version, 3);
+  assert.equal(store.db.prepare('PRAGMA user_version').get().user_version, 4);
   assert.deepEqual([store.get('old').publisher, store.get('old').collection, store.get('old').revision], [null, null, 1]);
 });
 

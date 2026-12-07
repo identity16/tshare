@@ -57,15 +57,25 @@ export class Store {
   constructor(root) {
     this.root = path.resolve(root);
     fs.mkdirSync(path.join(this.root, 'objects'), { recursive: true, mode: 0o700 });
+    fs.mkdirSync(path.join(this.root, 'thumbs'), { recursive: true, mode: 0o700 });
     this.root = fs.realpathSync(this.root);
     this.db = new DatabaseSync(path.join(this.root, 'library.sqlite'));
     try { initializeSchema(this.db); }
     catch (error) { this.db.close(); throw error; }
     this.feedback = new Feedback(this);
   }
-  list() { return this.db.prepare('SELECT a.name,a.id,a.title,a.description,a.kind,a.entry,a.bytes,a.created_at,a.collection,a.object AS revision_id,r.number AS revision,r.publisher FROM artifacts a JOIN revisions r ON r.id=a.object ORDER BY a.created_at DESC,a.name').all(); }
+  list() { return this.db.prepare('SELECT a.name,a.id,a.title,a.description,a.kind,a.entry,a.bytes,a.created_at,a.collection,a.object AS revision_id,r.number AS revision,r.publisher,r.thumb_ratio AS thumbRatio FROM artifacts a JOIN revisions r ON r.id=a.object ORDER BY a.created_at DESC,a.name').all(); }
   get(name) { return this.db.prepare('SELECT a.*,r.number AS revision,r.publisher FROM artifacts a JOIN revisions r ON r.id=a.object WHERE a.name=?').get(name); }
   revisions(name) { const item = this.get(name); if (!item) return []; return this.db.prepare('SELECT * FROM revisions WHERE artifact_id=? ORDER BY number DESC').all(item.id); }
+  // Current revisions the web library can preview but has not captured yet.
+  thumbnailTodo() { return this.db.prepare("SELECT a.name,a.kind,a.entry,r.id AS revision_id FROM artifacts a JOIN revisions r ON r.id=a.object WHERE r.thumb_ratio IS NULL AND a.kind IN ('html','image') ORDER BY a.created_at DESC").all(); }
+  thumbnailPath(revisionId) { if (!/^[0-9a-f-]{36}$/.test(revisionId)) throw new Error('Invalid revision.'); return path.join(this.root, 'thumbs', `${revisionId}.webp`); }
+  // Images keep only their ratio: the library shows the original file.
+  setThumbnail(revisionId, ratio, image) {
+    if (!(ratio > 0) || !Number.isFinite(ratio)) throw new Error('Invalid thumbnail ratio.');
+    if (image) { const file = this.thumbnailPath(revisionId), partial = `${file}.${process.pid}.tmp`; fs.writeFileSync(partial, image, { mode: 0o600 }); fs.renameSync(partial, file); }
+    this.db.prepare('UPDATE revisions SET thumb_ratio=? WHERE id=?').run(ratio, revisionId);
+  }
   revision(name, id) { const item = this.get(name); if (!item) return undefined; return this.db.prepare('SELECT * FROM revisions WHERE artifact_id=? AND id=?').get(item.id, id); }
 
   share(source, { name, title, description = '', actorType = 'human', publisher, collection } = {}) {
@@ -107,7 +117,7 @@ export class Store {
   }
   discard(object) {
     // A failed cleanup leaves an orphan, never invalidates a committed artifact.
-    try { fs.rmSync(path.join(this.root, 'objects', object), { recursive: true, force: true }); } catch { /* See docs/operations.md. */ }
+    try { fs.rmSync(path.join(this.root, 'objects', object), { recursive: true, force: true }); fs.rmSync(path.join(this.root, 'thumbs', `${object}.webp`), { force: true }); } catch { /* See docs/operations.md. */ }
   }
   remove(name) {
     validName(name);
