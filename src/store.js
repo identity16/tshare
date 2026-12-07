@@ -74,7 +74,8 @@ export class Store {
   setThumbnail(revisionId, ratio, image) {
     if (!(ratio > 0) || !Number.isFinite(ratio)) throw new Error('Invalid thumbnail ratio.');
     if (image) { const file = this.thumbnailPath(revisionId), partial = `${file}.${process.pid}.tmp`; fs.writeFileSync(partial, image, { mode: 0o600 }); fs.renameSync(partial, file); }
-    this.db.prepare('UPDATE revisions SET thumb_ratio=? WHERE id=?').run(ratio, revisionId);
+    // The revision may have been removed while it was being captured.
+    if (!this.db.prepare('UPDATE revisions SET thumb_ratio=? WHERE id=?').run(ratio, revisionId).changes && image) fs.rmSync(this.thumbnailPath(revisionId), { force: true });
   }
   revision(name, id) { const item = this.get(name); if (!item) return undefined; return this.db.prepare('SELECT * FROM revisions WHERE artifact_id=? AND id=?').get(item.id, id); }
 

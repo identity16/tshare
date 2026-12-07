@@ -4,6 +4,7 @@ import os from 'node:os';
 import { parseArgs } from 'node:util';
 import { Store } from './store.js';
 import { createServer } from './server.js';
+import { createThumbnails } from './thumbnails.js';
 import { runMCP } from './mcp.js';
 import { dispatchHooks, startHooks } from './hooks.js';
 
@@ -60,16 +61,20 @@ try {
     if (args.length) throw new Error('serve takes no positional arguments.');
     const password = process.env.TSHARE_PASSWORD || '';
     if (!['127.0.0.1', '::1', 'localhost'].includes(values.host) && !password) throw new Error('Set TSHARE_PASSWORD before binding beyond loopback.');
-    const server = createServer(store, { ui: values.ui, feedback: values.feedback, media: values['allow-media'], password });
+    // The capture browser reaches this server directly, whatever origin the public sees.
+    const local = ['0.0.0.0', '::'].includes(values.host) ? '127.0.0.1' : values.host.includes(':') ? `[${values.host}]` : values.host;
+    const thumbnails = values.ui ? createThumbnails(store, { origin: `http://${local}:${port}`, password, log: message => console.error(message) }) : null;
+    const server = createServer(store, { ui: values.ui, feedback: values.feedback, media: values['allow-media'], password, thumbnails });
     const secret=process.env.TSHARE_WEBHOOK_SECRET;
     if (secret && secret.length<32) throw Error('TSHARE_WEBHOOK_SECRET must contain at least 32 characters.');
     const stopHooks=secret && (values.feedback || values.ui) ? startHooks(store,{secret}) : async()=>{};
-    server.on('error', async error => { console.error(`tshare: ${error.message}`); await stopHooks(); store.close(); process.exitCode = 1; });
+    server.on('error', async error => { console.error(`tshare: ${error.message}`); await thumbnails?.stop(); await stopHooks(); store.close(); process.exitCode = 1; });
     server.listen(port, values.host, () => {
       console.log(`tshare listening on ${values.host}:${port}${values.ui ? ' (web library enabled)' : values.feedback ? ' (feedback API enabled)' : values['allow-media'] ? ' (CLI mode, unsandboxed media content)' : ' (CLI mode)'}`);
       console.log(`Public origin: ${base}`);
+      thumbnails?.start();
     });
-    const shutdown = () => server.close(async () => { await stopHooks(); store.close(); process.exit(0); });
+    const shutdown = () => server.close(async () => { await thumbnails?.stop(); await stopHooks(); store.close(); process.exit(0); });
     process.once('SIGTERM', shutdown); process.once('SIGINT', shutdown);
   } else {
     if (command === 'hooks') {
