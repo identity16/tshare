@@ -8,7 +8,7 @@ let item = null, selected = null, loadSequence = 0, toastTimer, disposeViewer = 
 
 async function open() {
   prepareReader(false); disposeViewer(); const sequence = ++loadSequence; clearReview(); const body = $('#viewer-body'); body.replaceChildren();
-  $('#viewer-title').textContent = item.title; document.title = `${item.title} — tshare`; $('#viewer-description').textContent = item.description || item.name; $('#viewer-status').textContent = 'Loading revision…';
+  $('#viewer-title').textContent = item.title; document.title = `${item.title} | tshare`; $('#viewer-description').textContent = item.description || item.name; $('#viewer-status').textContent = 'Loading revision…';
   let view;
   try { view = await openReview(item, () => sequence === loadSequence); if (!view) return; selected = view; }
   catch (error) { if (sequence === loadSequence) $('#viewer-status').textContent = error.message; return; }
