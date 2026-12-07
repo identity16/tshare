@@ -48,8 +48,8 @@
 #viewer-tools button[aria-pressed=true]{background:var(--wash);color:var(--accent)}
 #viewer-tools select{border:1px solid var(--line);margin:5px 0}
 #viewer-tools .viewer-tool-note,#viewer-tools .zoom-label{font-size:11px;margin:7px 10px;line-height:1.6;max-width:240px;overflow-wrap:anywhere}
-#review-panel{width:350px;min-width:0;min-height:0;border-left:1px solid var(--line);padding:0 20px 20px;overflow:auto;background:var(--surface)}
-.review-heading{height:61px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--surface);z-index:2}
+#review-panel{width:350px;min-width:0;min-height:0;border-left:1px solid var(--line);padding:0 20px 20px;overflow:hidden;display:flex;flex-direction:column;background:var(--surface)}
+.review-heading{height:61px;flex:none;display:flex;justify-content:space-between;align-items:center;background:var(--surface)}
 .review-heading h3{margin:0;font-size:14px;font-weight:600;letter-spacing:-.2px}
 .review-heading>div{display:flex;gap:var(--space-xs)}
 .review-heading button{width:28px;height:30px;padding:0;border:0;background:none;border-radius:4px;font-size:19px;color:var(--muted)}
@@ -132,3 +132,5 @@ html:has(.reader-body),.reader-body{height:100%;overflow:hidden}.reader-page{dis
 #viewer-title { font-family: var(--font-body); letter-spacing: -0.01em; }
 .review-open #review-panel { animation: review-in var(--dur-short) var(--ease-out); }
 @keyframes review-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+/* The heading stays put and only the body scrolls, so it needs no sticky offset. */
+.review-scroll { flex: 1; min-height: 0; overflow: auto; }
