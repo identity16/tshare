@@ -105,8 +105,8 @@
  .reader-dialog{width:100%;height:100dvh;margin:0;max-width:none;border:0;border-radius:0}
  .viewer-bar{height:54px;padding:0 10px;gap:var(--space-xs)}.reader-location{gap:var(--space-2xs)}#back{min-width:24px}#viewer-title{font-size:12px}
  .reader-actions{gap:var(--space-3xs)}.reader-actions>button{padding:0 5px;min-height:38px}#revision-button{gap:var(--space-2xs);font-size:11px;padding:0 5px}#revision-button small,.reader-divider{display:none}#more-button{min-width:27px}#review-toggle{padding:0 7px;margin-left:3px}
- .viewer-workspace,.review-open .viewer-workspace{height:calc(100% - 54px);display:block}.viewer-content{height:100%;padding:14px}
- #viewer-body{height:100%;max-width:none}#viewer-status{left:14px;right:14px;font-size:11px;bottom:2px}
+ .viewer-workspace,.review-open .viewer-workspace{height:calc(100% - 54px);display:block}.viewer-content{height:100%;padding:0}
+ #viewer-body{height:100%;max-width:none;border:0;border-radius:0}#viewer-status{left:14px;right:14px;font-size:11px;bottom:2px}
  #review-panel{position:absolute;width:100%;height:72%;bottom:0;left:0;z-index:7;border-left:0;border-top:1px solid var(--line);border-radius:12px 12px 0 0;padding:0 20px var(--space-lg);box-shadow:0 -20px 60px var(--shade-2)}
  #review-panel:before{content:'';height:3px;width:34px;background:var(--line);display:block;margin:var(--space-xs) auto calc(var(--space-2xs) * -1);border-radius:3px}
  .review-heading{height:49px}.review-heading h3{font-size:15px}.review-heading button{width:34px;height:36px}
