@@ -1,6 +1,6 @@
-/* Hallmark · shape: app screen · genre: atmospheric · theme: Bloom (deal 1/3, seed self-hosted-workspace-where-people-f5f9·f9a2e0be·2026-12-06·r0) · redesign: full
+/* Hallmark · shape: app screen · genre: atmospheric · theme: Bloom, recoloured cool by request (deal 1/3, seed self-hosted-workspace-where-people-f5f9·f9a2e0be·2026-12-06·r0) · redesign: full
  * nav: sidebar, chips under 860px · signature: the wall of previews at their own height · states: loading, empty, error
- * axes: light/grotesk-sans/warm · posture: committed · contrast: pass · v2.0.0 */
+ * axes: light/grotesk-sans/cool · posture: committed · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H- E4 S4 R3 V4 · weakest: R, the reader keeps its old structure by design; only its tokens and toolbar changed */
 /* Hallmark · dropped #types, #types-title · the home File types section; the sidebar lists the same types and counts on every page */
 @import url("./tokens.css");
