@@ -13,6 +13,10 @@ test('HTML and unsafe links remain literal data; unfinished fences cannot escape
  assert.throws(()=>parseMarkdown('x\n'.repeat(20001)),/too many lines/);
 });
 test('flat lists, quotes, simple tables and incomplete tables remain readable',()=>{
- const model=parseMarkdown('## C#\n\n- First\n- Second\n\n3. Third\n4. Fourth\n\n> Review this.\n> Keep context.\n\n| Name | Value |\n| --- | :---: |\n| <b>literal</b> | 42 |\n\nBad | table\n-- | --');
+ const model=parseMarkdown('## C#\n\n- First\n- Second\n\n3. Third\n4. Fourth\n\n> Review this.\n> Keep context.\n\n| Name | Value |\n| --- | :---: |\n| <b>literal</b> | 42 |\n\nBad | table | here\n-- | --');
  assert.equal(model.outline[0].text,'C#');assert.deepEqual(model.blocks.find(b=>b.type==='list'&&!b.ordered).items,['First','Second']);assert.equal(model.blocks.find(b=>b.type==='list'&&b.ordered).start,3);assert.equal(model.blocks.find(b=>b.type==='quote').text,'Review this.\nKeep context.');assert.deepEqual(model.blocks.find(b=>b.type==='table').rows,[['<b>literal</b>','42']]);assert.equal(model.blocks.at(-1).type,'paragraph');
+});
+test('short delimiter rows still make a table, as on GitHub',()=>{
+ const model=parseMarkdown('Intro line\n| Basis | Purpose |\n|:--|-|\n| Consent | Profile |');
+ assert.equal(model.blocks[0].type,'paragraph');assert.deepEqual(model.blocks[1].headers,['Basis','Purpose']);assert.deepEqual(model.blocks[1].rows,[['Consent','Profile']]);
 });
