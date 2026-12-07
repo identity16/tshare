@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Your self-hosted artifact workspace."><title>Home | tshare</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23e3e8f0%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%229%22 fill=%22%232f5bd6%22/%3E%3C/svg%3E"><link rel="stylesheet" href="/style.css"></head><body class="app">
+<aside class="sidebar" aria-label="Workspace">
+<a class="wordmark" href="/"><span class="mark" aria-hidden="true"></span>tshare</a>
+<nav class="primary-nav" aria-label="Pages"><a aria-current="page" href="/">Home</a><a href="/library">Library</a><a href="https://github.com/identity16/tshare" rel="noreferrer">Source</a></nav>
+<div id="facets" class="facets"></div>
+</aside>
+<main class="workspace home">
+<div class="intro"><h1>Workspace</h1><p id="summary">Loading your workspace…</p></div>
+<div id="empty" class="empty" hidden><h2>Your workspace starts here.</h2><p>Publish with a name and a collection to see who made what, and for which project.</p><code>tshare ./report.html report --author "Your name" --collection docs</code></div>
+<div id="sections" hidden>
+<section class="home-section" aria-labelledby="recent-title"><div class="section-head"><h2 id="recent-title">Recently published</h2><a href="/library">Open the library</a></div><div id="recent" class="wall"></div></section>
+<section class="home-section" aria-labelledby="collections-title"><div class="section-head"><h2 id="collections-title">Collections</h2><p id="collections-count"></p></div><div id="collections" class="collections"></div></section>
+<div class="home-columns">
+<section class="home-section" aria-labelledby="publishers-title"><div class="section-head"><h2 id="publishers-title">Publishers</h2><p id="publishers-count"></p></div><ul id="publishers" class="facet-list"></ul></section>
+</div></div>
+<footer><span>On your host. On your terms.</span><button id="reload">Refresh</button></footer></main>
+<script type="module" src="/home.js"></script></body></html>

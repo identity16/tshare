@@ -39,7 +39,7 @@ function serveFile(req, res, filename, { content = false, media = false, downloa
   if (req.method === 'HEAD' || stat.size === 0) { res.end(); return; }
   pipeline(fs.createReadStream(filename, { start, end }), res, () => {});
 }
-export function createServer(store, { ui = false, feedback = false, media = false, password = '' } = {}) {
+export function createServer(store, { ui = false, feedback = false, media = false, password = '', thumbnails = null } = {}) {
   if (media && (ui || feedback)) throw new Error('--allow-media serves unsandboxed content and cannot be combined with --ui or --feedback. Run it as a separate instance with its own data directory and origin.');
   return http.createServer({ maxHeaderSize: 16384, requestTimeout: 15000, headersTimeout: 10000 }, async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -67,7 +67,7 @@ export function createServer(store, { ui = false, feedback = false, media = fals
       if (pathname.startsWith('/api/')) {
         if (!ui && !feedback) { json(res, 404, { error: 'Web UI is disabled.' }); return; }
         if (await feedbackHTTP(req,res,url,store,{password,json})) return;
-        if (pathname === '/api/artifacts' && req.method === 'GET') { json(res, 200, { artifacts: store.list() }); return; }
+        if (pathname === '/api/artifacts' && req.method === 'GET') { thumbnails?.kick(); json(res, 200, { artifacts: store.list() }); return; }
         if (pathname.startsWith('/api/artifacts/') && req.method === 'DELETE') {
           management(req,password);
           const name = validName(pathname.slice('/api/artifacts/'.length));
@@ -112,7 +112,12 @@ export function createServer(store, { ui = false, feedback = false, media = fals
         }
         serveFile(req, res, target, { content: true, media, download: url.searchParams.has('download') }); return;
       }
-      if (ui && ['/', '/app.js', '/review.js', '/review-data.js', '/reader.js', '/reader.css', '/viewer.js', '/markdown.js', '/style.css'].includes(pathname)) { serveFile(req, res, path.join(webRoot, pathname === '/' ? 'index.html' : pathname.slice(1))); return; }
+      // Thumbnails are named by revision, which never changes once published.
+      if (ui && pathname.startsWith('/thumb/') && pathname.endsWith('.webp')) { const file = store.thumbnailPath(pathname.slice(7, -5)); res.setHeader('Cache-Control', 'private, max-age=31536000, immutable'); serveFile(req, res, file); return; }
+      // Before the home page, / was the library and kept its filters in the query string.
+      if (ui && pathname === '/' && url.search) { res.writeHead(308, { Location: `/library${url.search}` }); res.end(); return; }
+      if (ui && pathname.startsWith('/library/') && ['GET', 'HEAD'].includes(req.method)) { validName(pathname.slice('/library/'.length)); serveFile(req, res, path.join(webRoot, 'artifact.html')); return; }
+      if (ui && ['/', '/library', '/home.js', '/artifact.js', '/home-data.js', '/shell.js', '/wall.js', '/app.js', '/review.js', '/review-data.js', '/reader.js', '/reader.css', '/viewer.js', '/markdown.js', '/style.css', '/tokens.css', '/base.css', '/fonts/PretendardStdVariable.woff2'].includes(pathname)) { serveFile(req, res, path.join(webRoot, pathname === '/' ? 'home.html' : pathname === '/library' ? 'index.html' : pathname.slice(1))); return; }
       json(res, 404, { error: ui ? 'Not found.' : 'CLI mode. Shared artifacts are at /share/<name>/. Enable the library with serve --ui.' });
     } catch (error) {
       if (res.headersSent) { res.destroy(); return; }

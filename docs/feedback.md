@@ -12,7 +12,7 @@ tshare serve --ui
 
 Open the library and choose a report. It starts in read mode; choose **Review** to open feedback beside the document, or in a bottom sheet on mobile. Focus the feedback composer to choose Question, Suggestion, Change request or Decision and post against the displayed version. Choose **Reply** or **Record resolution** to expand that thread’s editor. To resolve, explain the outcome or explicitly check the displayed revision. The checkbox starts unchecked. **Open** hides resolved threads; **All activity** shows their history. The header version menu opens immutable revisions without moving drafts to another version. Recording a decision or resolution does not grant agent permission or prove human approval. Refresh feedback to see changes from another process; this release does not live-push UI updates.
 
-A report stays pinned to the version opened until you refresh or choose another version. Re-publishing preserves its stable `/share/report/` link while retaining all prior versions. Version-specific content uses `/revision/report/<revision-id>/…`, so relative images and styles stay in that version too. In the library, `#item=report&revision=<revision-id>` shares the reader at a specific version. Removing an artifact removes all versions, threads, associated events and pending notifications.
+A report stays pinned to the version opened until you refresh or choose another version. Re-publishing preserves its stable `/share/report/` link while retaining all prior versions. Version-specific content uses `/revision/report/<revision-id>/…`, so relative images and styles stay in that version too. In the library, `/library/report#revision=<revision-id>` shares the reader at a specific version. Removing an artifact removes all versions, threads, associated events and pending notifications.
 
 No browser is required: `serve --feedback` exposes the API without UI; bare `serve` exposes only content. Local CLI and MCP access do not require either server mode.
 
@@ -90,7 +90,7 @@ All endpoints inherit the server's shared Basic auth. Enable `--feedback` or `--
 | Method | Path | Shape |
 | --- | --- | --- |
 | GET | `/api/capabilities` | `{feedback,writable,identity:"shared-owner"}` |
-| GET | `/api/artifacts` | `{artifacts:[…]}` with current `id`, `revision_id`, `revision` |
+| GET | `/api/artifacts` | `{artifacts:[…]}` with current `id`, `revision_id`, `revision`, `publisher`, `collection` |
 | GET | `/api/artifacts/:name/revisions` | `{revisions:[…]}` newest first, `id` and `number` |
 | GET | `/api/artifacts/:name/feedback` | `{feedback:[…]}` with full replies |
 | POST | `/api/artifacts/:name/feedback` | `{revisionId,kind,message,author?}` → thread, 201 |

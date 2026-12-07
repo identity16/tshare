@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `/` is a workspace home that groups the library by collection, publisher and file type, with previews of recent work. The grid moves to `/library`, and each artifact opens on its own page at `/library/<name>` instead of a dialog. Older `/?type=…` and `/#item=…` links forward to the new addresses.
+
+- Revisions record an unverified `publisher` (`--author`, `TSHARE_AUTHOR`, MCP `publisher`) and artifacts a `collection` (`--collection`, MCP `collection`) that later revisions keep. Listings return both. Libraries migrate to schema version 3 with both empty.
+
 - `serve --allow-media` lets a dedicated instance share camera/microphone prototypes: it serves content without the opaque sandbox and grants `camera`/`microphone` to its own origin. It refuses to run with `--ui` or `--feedback`; servers without the flag are unchanged.
 
 - Published/listed links include `?view=1` for a compact shared reader when UI is enabled, with format-specific tools, copy, original and download actions. Existing raw links and UI-off serving remain compatible; video moment links and displayed HTML assets retain their reviewed revision.

@@ -1,6 +1,7 @@
 name: CI
 on:
   push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -83,5 +84,6 @@ jobs:
             if curl -fsS http://127.0.0.1:8791/healthz; then break; fi
             sleep 1
           done
-          curl -fsS -u tshare:test-only-password http://127.0.0.1:8791/ | grep 'Your work, within reach'
+          curl -fsS -u tshare:test-only-password http://127.0.0.1:8791/ | grep '<title>Home | tshare</title>'
+          curl -fsS -u tshare:test-only-password http://127.0.0.1:8791/library | grep 'Your work, within reach'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8791/api/artifacts)" = 401

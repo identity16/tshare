@@ -2,7 +2,7 @@ import {mountViewer,timestamp} from './viewer.js';
 const $=selector=>document.querySelector(selector),item=JSON.parse($('#share-data').textContent);
 const current=new URL(location.href),query=current.searchParams;
 let toastTimer;
-$('#viewer-title').textContent=item.title;document.title=item.title+' — tshare';$('#viewer-description').textContent=item.description||item.name;$('#share-version').textContent='v'+item.number;
+$('#viewer-title').textContent=item.title;document.title=item.title+' | tshare';$('#viewer-description').textContent=item.description||item.name;$('#share-version').textContent='v'+item.number;
 const entry=item.entry==='index.html'?'':item.entry.split('/').map(encodeURIComponent).join('/');
 const content=`/share/.tshare/revision/${encodeURIComponent(item.name)}/${encodeURIComponent(item.reviewRevision)}/${entry}`;
 $('#original').href=content;$('#download').href=content+'?download';

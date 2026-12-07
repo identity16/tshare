@@ -40,7 +40,7 @@ Markdown deliberately supports a small inert subset, rather than all of CommonMa
 `Copy this moment` copies the **web reader** URL with an explicit revision and seconds:
 
 ```text
-https://your-device.your-tailnet.ts.net/#item=walkthrough&revision=<revision-id>&t=12.345
+https://your-device.your-tailnet.ts.net/library/walkthrough#item=walkthrough&revision=<revision-id>&t=12.345
 ```
 
 The actual origin is wherever your library UI is served. For example, a dedicated Tailscale HTTPS port stays in the copied link. Opening it restores that revision and seeks once metadata has loaded; times outside the duration are clamped. Re-publishing the same name does not change what the link shows. The server-side content URL and the ordinary current-artifact link keep their original behavior.

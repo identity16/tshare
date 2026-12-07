@@ -1,5 +1,6 @@
 // A small, inert Markdown reader. Raw HTML, images and links stay plain text.
 // The block model keeps both content rendering and the outline on the same parse.
+// Tables follow GitHub: a delimiter cell is one or more hyphens, so |:--| counts.
 export function parseMarkdown(source) {
   const lines=source.replaceAll('\r\n','\n').replaceAll('\r','\n').split('\n');
   if(lines.length>20000)throw Error('This document has too many lines to preview. Use Download.');
@@ -28,7 +29,7 @@ export function parseMarkdown(source) {
     }
     if(i+1<lines.length && line.includes('|')){
       const headers=cells(line),separator=cells(lines[i+1]);
-      if(headers.length>=2&&headers.length<=64&&headers.length===separator.length&&separator.every(cell=>/^:?-{3,}:?$/.test(cell))){
+      if(headers.length>=2&&headers.length<=64&&headers.length===separator.length&&separator.every(cell=>/^:?-+:?$/.test(cell))){
         flush();const rows=[];i+=2;for(;i<lines.length&&lines[i].trim()&&lines[i].includes('|');i++)rows.push(cells(lines[i]).slice(0,headers.length));i--;blocks.push({type:'table',headers,rows});continue;
       }
     }

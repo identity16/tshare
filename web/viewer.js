@@ -90,3 +90,14 @@ export function mountViewer(item, {body, tools, isCurrent, status, copy, url=con
   } else fallback('Download this file to open it in your preferred app.');
   return ()=>{abort.abort();clean();body.replaceChildren();tools.replaceChildren();tools.hidden=true;};
 }
+// Focus inside a sandboxed frame does not match :focus or :focus-within in this page, so a keyboard
+// user tabbing into the report would lose track of where focus went. Mark the frame while it holds focus.
+if (typeof document !== 'undefined' && document.querySelector('#viewer')) {
+  let keyboard = false;
+  addEventListener('keydown', event => { if (event.key === 'Tab') keyboard = true; }, true);
+  addEventListener('pointerdown', () => { keyboard = false; }, true);
+  const mark = () => { const frame = document.activeElement; if (keyboard && frame?.tagName === 'IFRAME') frame.classList.add('frame-focused'); };
+  document.addEventListener('focusout', () => setTimeout(mark));
+  addEventListener('blur', () => setTimeout(mark));
+  document.addEventListener('focusin', () => { for (const frame of document.querySelectorAll('.frame-focused')) frame.classList.remove('frame-focused'); });
+}
