@@ -1,4 +1,5 @@
 import {contentURL, viewerType} from './viewer.js';
+import {renderShell} from './shell.js';
 const $ = selector => document.querySelector(selector);
 const labels = { all:'All',html:'HTML',markdown:'Markdown',image:'Images',video:'Videos',pdf:'PDF',folder:'Folders',file:'Files' };
 const glyphs = { markdown:'#', pdf:'PDF', folder:'[ / ]', file:'{ }', video:'▷' };
@@ -31,7 +32,7 @@ function render() {
 }
 async function load() {
   $('#reload').disabled=true; $('#status').hidden=false; $('#status').textContent='Loading your library…';
-  try { const response=await fetch('/api/artifacts');if(!response.ok)throw Error('Could not load the library. Check your connection or authentication, then refresh.');const data=await response.json();items=data.artifacts;render();$('#status').hidden=true; }
+  try { const response=await fetch('/api/artifacts');if(!response.ok)throw Error('Could not load the library. Check your connection or authentication, then refresh.');const data=await response.json();items=data.artifacts;renderShell(items);render();$('#status').hidden=true; }
   catch(error){$('#status').textContent=error.message;$('#empty').hidden=true;}
   finally{$('#reload').disabled=false;}
 }

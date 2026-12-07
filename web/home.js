@@ -1,5 +1,6 @@
 import { summarize, typeLabels } from './home-data.js';
 import { viewerType, contentURL } from './viewer.js';
+import { renderShell } from './shell.js';
 const $ = selector => document.querySelector(selector);
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
@@ -21,6 +22,7 @@ const mix = (pairs, label, fallback, limit = 3) => pairs.slice(0, limit).map(([k
 if (/(^|[#&])item=/.test(location.hash)) location.replace(`/library${location.hash}`);
 
 function render(items) {
+  renderShell(items);
   const s = summarize(items);
   const named_ = s.collections.filter(c => c.key).length, people = s.publishers.filter(p => p.key).length;
   $('#summary').textContent = s.total ? `${plural(s.total, 'artifact')} · ${plural(named_, 'collection')} · ${plural(people, 'publisher')} · last published ${date(s.latest)}` : 'Nothing published yet.';
