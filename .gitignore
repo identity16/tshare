@@ -8,3 +8,4 @@ data/
 coverage/
 .openai/project.json
 .hallmark/renders/
+.hallmark/
