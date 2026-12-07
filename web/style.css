@@ -156,6 +156,6 @@
 .scope { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: 0 0 var(--space-md); }
 .workspace > footer button { white-space: nowrap; cursor: pointer; }
 .tools input { width: 100%; }
-iframe:focus, iframe:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+iframe:focus-visible, iframe.frame-focused { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 #count { white-space: nowrap; flex: none; }
 #filters { min-width: 0; }
