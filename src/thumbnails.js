@@ -26,7 +26,8 @@ async function launch(chrome) {
   try {
     const endpoint = await new Promise((resolve, reject) => {
       let output = '';
-      const timer = setTimeout(() => reject(new Error('Chrome did not start within 15 s.')), 15000);
+      // A cold first launch on a fresh machine has taken over 15 s (CI), so allow it a generous minute.
+      const timer = setTimeout(() => reject(new Error('Chrome did not start within 60 s.')), 60000);
       child.stderr.on('data', chunk => { output += chunk; const match = /DevTools listening on (ws:\/\/\S+)/.exec(output); if (match) { clearTimeout(timer); resolve(match[1]); } });
       child.once('error', error => { clearTimeout(timer); reject(error); });
       child.once('exit', () => { clearTimeout(timer); reject(new Error('Chrome exited before DevTools was ready.')); });

@@ -68,14 +68,14 @@ test('the thumbnail route serves only revision thumbnails, cached for good', asy
   assert.equal((await fetch(`${origin.replace(/:\d+$/, '')}:${new URL(await serve(t, store, {})).port}/thumb/${item.object}.webp`)).status, 404);
 });
 
-test('a headless Chrome captures HTML at its own height and images by their ratio', { skip: !findChrome() && 'no Chrome on this machine', timeout: 60000 }, async t => {
+test('a headless Chrome captures HTML at its own height and images by their ratio', { skip: !findChrome() && 'no Chrome on this machine', timeout: 120000 }, async t => {
   const { root, store } = fixture(t);
   fs.writeFileSync(path.join(root, 'short.html'), '<body style="margin:0"><div style="height:400px">short</div>');
   fs.writeFileSync(path.join(root, 'long.html'), '<body style="margin:0"><div style="height:5000px">long</div>');
   fs.writeFileSync(path.join(root, 'wide.svg'), '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"/>');
   for (const file of ['short.html', 'long.html', 'wide.svg']) store.share(path.join(root, file));
   const origin = await serve(t, store, { ui: true });
-  const thumbnails = createThumbnails(store, { origin });
+  const thumbnails = createThumbnails(store, { origin, log: message => t.diagnostic(message) });
   await thumbnails.kick(); await thumbnails.stop();
   const ratios = Object.fromEntries(store.list().map(item => [item.name, item.thumbRatio]));
   assert.deepEqual(ratios, { short: 0.5, long: 1.3, wide: 0.5 });
